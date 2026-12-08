@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Search or AI?</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- 2. TOP BAR -->
+  <header>
+    <span id="progress">QUESTION 1 / 8</span>
+    <span id="status">checking Ollama…</span>
+  </header>
+
+  <!-- Collage in Background-->
+  <section id="collage">
+    <img id="Stausee" src="library/collage/Stausee.png">
+    <img id="Stromleitung-Vector" src="library/collage/Stromleitung-Vector.png">
+    <img id="AKW-Goesgen-Drone" src="library/collage/AKW-Gösgen-Drone.png">
+    <img id="House" src="library/collage/House.png">
+  </section>
+
+  <!-- 3. QUESTION CARD (top left) -->
+  <section id="questionCard">
+    <span id="level" class="level">easy</span>
+    <h1 id="question">…</h1>
+    <div id="choices">
+      <button id="wikiButton" class="wikiChoice">Search Wikipedia</button>
+      <button id="aiButton" class="aiChoice">Ask AI</button>
+    </div>
+    <p id="chosen"></p>
+    <button id="nextButton" class="next">Next question →</button>
+  </section>
+
+  <!-- 4a. SMALL WINDOW: terminal (AI), bottom right -->
+  <section id="terminal" class="toolWindow">
+    <div class="bar">
+      <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
+      <span id="windowTitle">you — ollama run …</span>
+    </div>
+    <div id="log"></div>
+    <!-- the user types the question here -->
+    <div class="inputLine">
+      <span class="prompt">&gt;&gt;&gt;</span>
+      <input id="aiInput" type="text" placeholder="Send a message" autocomplete="off">
+    </div>
+  </section>
+
+  <!-- 4b. SMALL WINDOW: Wikipedia, bottom right -->
+  <section id="wiki" class="toolWindow">
+    <div class="wikiBar">
+      <span class="wikiLogo">W</span>
+      <input id="wikiInput" type="text" autocomplete="off">
+      <button id="wikiGo" class="wikiBtn">Search</button>
+    </div>
+    <div id="wikiResults"></div>
+    <div id="wikiArticle"></div>
+    <div class="wikiFooter"><button id="foundButton" class="found">I found it ✓</button></div>
+  </section>
+
+  <!-- 5. THE BILL -->
+  <section id="bill"></section>
+
+  <script src="script.js"></script>
+</body>
+</html>
