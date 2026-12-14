@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Search or AI?</title>
+  <title>Swiss Datacenters</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -10,79 +10,96 @@
   <!-- 2. TOP BAR -->
   <header>
     <span id="progress">QUESTION 1 / 8</span>
-    <span id="status">checking Ollama…</span>
+    
   </header>
 
   <!-- Collage in Background-->
   <section id="collage">
-    <img data-from="1" id="Zuerich_01" src="library/collage/Zuerich_01.jpg">
-    <img data-from="2" id="Aletschgletscher_01" src="library/collage/Aletschgletscher_01.png">
-    <img data-from="3" id="Stausee" src="library/collage/Stausee.png">
-    <img data-from="3" id="Stromleitung-Vector" src="library/collage/Stromleitung-Vector.png">
-    <img data-from="4" id="AKW-Goesgen-Drone" src="library/collage/AKW-Goesgen-Drone.png">
-    <img data-from="5" id="House" src="library/collage/House.png">
-    <img data-from="5" id="House_02" src="library/collage/House_02.png">
+    <img data-from="8" id="Aletschgletscher_01" data-title="Aletsch Glacier" data-info="Add your text here." src="library/collage/Aletschgletscher_01.png">
+    <img data-from="6" id="Stausee" data-title="Reservoir" data-info="Add your text here." src="library/collage/Stausee.png">
+    <img data-from="2" id="Zuerich_01" data-title="Zurich" data-info="Add your text here." src="library/collage/Zuerich_01.jpg">
+    <img data-from="3" id="Stromleitung-Vector" data-title="Power line" data-info="Add your text here." src="library/collage/Stromleitung-Vector.png">
+    <img data-from="4" id="AKW-Goesgen-Drone" data-title="Gösgen nuclear power plant" data-info="Add your text here." src="library/collage/AKW-Goesgen-Drone.png">
+    <img data-from="1" id="House" data-title="House" data-info="Add your text here." src="library/collage/House.png">
+    <img data-from="1" id="House_02" data-title="House" data-info="Add your text here." src="library/collage/House_02.png">
 
     
   </section>
 
-  <!-- 3. QUESTION CARD (top left) -->
-  <section id="questionCard">
-    <span id="level" class="level">easy</span>
-    <h1 id="question">…</h1>
-    <!-- the 3 possible answers (filled in by script.js) -->
-    <div id="answers"></div>
-    <div id="choices">
-    
-    </div>
-    <p id="chosen"></p>
-    <button id="nextButton" class="next">Next question →</button>
+  <section id="startQuiz">
+    <button id="startQuizBtn">Start Quiz</button>
   </section>
 
 
+  <!-- QUIZ -->
+  <section id="quiz">
 
-  
-
-
-  <section id="search-tool-section">
-    <!-- 4a. SMALL WINDOW: terminal (AI), bottom right -->
-    <section id="terminal" class="toolWindow">
-      <div class="bar">
-        <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
-        <span id="windowTitle">AI Chatbot</span>
+    <!-- 3. QUESTION CARD (top left) -->
+    <section id="questionCard">
+      <h1 id="question">…</h1>
+      <!-- the 3 possible answers (filled in by script.js) -->
+      <div id="answers"></div>
+      <div id="choices">
+      
       </div>
-      <div id="log"></div>
-      <!-- the user types the question here -->
-      <div class="inputLine">
-        <span class="prompt">&gt;&gt;&gt;</span>
-        <input id="aiInput" type="text" placeholder="Send a message" autocomplete="off">
-      </div>
+      <p id="chosen"></p>
+      <button id="nextButton" class="next">Next question →</button>
     </section>
+
+
+
     
-    <!-- 4b. SMALL WINDOW: Wikipedia, bottom right -->
-    <section id="wiki" class="toolWindow">
-        <div class="wikiBar">
-          <span class="wikiLogo">W</span>
-          <input id="wikiInput" type="text" autocomplete="off">
-          <button id="wikiGo" class="wikiBtn">Search</button>
+
+
+    <section id="search-tool-section">
+      <!-- 4a. SMALL WINDOW: terminal (AI), bottom right -->
+      <section id="terminal" class="toolWindow">
+        <div class="bar">
+          <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
+          <span id="windowTitle">AI Chatbot</span>
         </div>
-        <div id="wikiResults"></div>
-        <div id="wikiArticle"></div>
-        <div class="wikiFooter"><button id="foundButton" class="found">I found it ✓</button></div>
+        <div id="log"></div>
+        <!-- the user types the question here -->
+        <div class="inputLine">
+          <span class="prompt">&gt;&gt;&gt;</span>
+          <input id="aiInput" type="text" placeholder="Send a message" autocomplete="off">
+        </div>
+      </section>
+      
+      <!-- 4b. SMALL WINDOW: Wikipedia, bottom right -->
+      <section id="wiki" class="toolWindow">
+          <div class="wikiBar">
+            <span class="wikiLogo">W</span>
+            <input id="wikiInput" type="text" autocomplete="off">
+            <button id="wikiGo" class="wikiBtn">Search</button>
+          </div>
+          <div id="wikiResults"></div>
+          <div id="wikiArticle"></div>
+      </section>
+      <!-- 4c. TOOL BUTTON: Wikipedia or AI -->
+      <section id="search-tool">
+        <button id="wikiButton" class="wikiChoice">Search Wikipedia</button>
+        <button id="aiButton" class="aiChoice">Ask AI</button>
+      </section>      
     </section>
-    <!-- 4c. TOOL BUTTON: Wikipedia or AI -->
-    <section id="search-tool">
-      <button id="wikiButton" class="wikiChoice">Search Wikipedia</button>
-      <button id="aiButton" class="aiChoice">Ask AI</button>
-    </section>      
-  </section>
-  
+    
 
+
+  </section>
+
+  
 
 
 
   <!-- 5. THE BILL -->
   <section id="bill"></section>
+
+  <!-- INFO BOX: opens when a collage image is clicked -->
+  <section id="infoBox">
+    <button id="infoClose" aria-label="Close">×</button>
+    <h2 id="infoTitle"></h2>
+    <p id="infoText"></p>
+  </section>
 
   <script src="script.js"></script>
 </body>

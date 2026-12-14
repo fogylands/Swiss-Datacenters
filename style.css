@@ -1,11 +1,12 @@
 html, body { margin: 0; height: 100%; }
-body { background: #07080C; color: #F2F3F7; font-family: sans-serif; overflow-y: hidden;}
+body { background: #07080C; color: #F2F3F7; font-family: sans-serif; overflow: hidden;}
 
 /* XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
 ------------------ top bar -------------------
 XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX */
 header {
   position: fixed; top: 0; left: 0; right: 0;
+  z-index: 1;      /* stay above the collage */
   display: flex; justify-content: space-between;
   padding: 20px 32px;
   font-family: monospace; color: #9AA1B5;
@@ -22,8 +23,8 @@ XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX */
 #collage {
   position: absolute;
   inset: 0;
-  z-index: -1;
-  width: 300vw;
+  z-index: 0;      /* 0, not -1: with -1 the images sit behind <body> and can't be clicked */
+  width: 100vw;
 }
 
 #collage img {
@@ -35,10 +36,37 @@ XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX */
   opacity: 1;
 }
 
+/* clicks go "through" the images; script.js checks the pixels itself */
+#collage img {
+  pointer-events: none;
+}
+
+/* ---------- info box (popup in the centre) ---------- */
+#infoBox {
+  display: none;
+  position: fixed; top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 10;
+  width: 360px; box-sizing: border-box;
+  padding: 24px 26px;
+  background: rgba(255, 255, 255, 0.95);
+  color: #000000;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+}
+#infoBox.open { display: block; }
+#infoTitle { font-size: 22px; margin: 0 0 10px; }
+#infoText { font-size: 14px; line-height: 1.5; margin: 0; }
+#infoClose {
+  position: absolute; top: 8px; right: 8px;
+  margin: 0; padding: 2px 10px;
+  font-size: 22px; color: #000000;
+  border: 2px solid transparent;
+}
+
 #AKW-Goesgen-Drone {
-  top: 20vh;
-  left: 70vw;
-  width: 80vw;
+  top: 0vh;
+  left: 20vw;
+  width: 100vw;
   height: auto;
 }
 
@@ -50,30 +78,30 @@ XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX */
 }
 
 #Stausee {
-  bottom: 0vh;
-  left: 100vw;
+  top: -20vh;
+  left: 60vw;
   width: 40vw;
   height: auto;
 }
 
 #House {
-  top: 20vh;
+  top: 40vh;
   left: -30vw;
   width: 70vw;
   height: auto;
 }
 
 #House_02 {
-  top: 20vh;
-  left: -40vw;
-  width: 120vw;
+  top: 40vh;
+  left: -30vw;
+  width: 100vw;
   height: auto;
 }
 
 
 #Aletschgletscher_01{
-  top: -10vh;
-  left: 120vw;
+  top: -30vh;
+  left: -20vw;
   width: 100vw;
   height: auto;
 }
@@ -87,21 +115,46 @@ XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX */
 
 
 
+
+#startQuizBtn{
+  position: fixed;
+  color: #000000;
+  background-color: white;
+  border-color: #000000;
+  top:50%;
+  left: 50%;
+  border: solid;
+}
+
+#startQuizBtn.hidden{
+  display: none;
+
+  
+}
+
+/* XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+----------------- QUIZ ---------------------
+XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX */
+
+
+#quiz{
+  display: none;
+}
+
+#quiz.visible{
+  display: block;
+}
+
 /* ---------- question card (top left) ---------- */
 #questionCard {
   position: fixed; top: 64px; left: 24px;
   width: 460px; box-sizing: border-box;
   padding: 24px 26px;
-  background: rgba(255, 255, 255, 0.88);
+  background: rgba(255, 255, 255);
   border: 1px solid #e7e7e7;
   color: #000000;
 }
-.level {
-  display: inline-block; font-family: monospace; font-size: 12px;
-  padding: 4px 10px; border-radius: 999px; border: 1px solid #9AA1B5; color: #000000;
-}
-.level.medium { border-color: #F2B52E; color: #F2B52E; }
-.level.hard { border-color: #FF6A4A; color: #FF6A4A; }
+
 #questionCard h1 { font-size: 26px; line-height: 1.25; margin: 14px 0 18px; }
 /* the 3 possible answers */
 #answers { display: flex; flex-direction: column; gap: 8px; margin: 0 0 18px; }
@@ -136,6 +189,7 @@ border: 2px solid #d4ff00;
   position: fixed;
   bottom: 2vh; right: 2vw;
 }
+
 
 /* ---------- small tool windows (bottom right) ---------- */
 .toolWindow {
@@ -178,7 +232,8 @@ border: 2px solid #d4ff00;
 .result p { margin: 3px 0 0; font-size: 12px; color: #54595D; }
 .searchmatch { font-weight: bold; }
 #wikiArticle h2 { font-family: Georgia, serif; font-weight: normal; font-size: 22px; border-bottom: 1px solid #A2A9B1; margin: 8px 0; }
-#wikiArticle p { line-height: 1.5; font-size: 13px; }
+#wikiArticle p, #wikiArticle li { line-height: 1.5; font-size: 13px; }
+#wikiArticle h3, #wikiArticle h4 { font-family: Georgia, serif; font-weight: normal; font-size: 17px; margin: 18px 0 6px; }
 #wikiArticle a, .back { color: #3366CC; font-size: 12px; cursor: pointer; }
 .wikiFooter { padding: 10px 12px; border-top: 1px solid #EAECF0; text-align: right; }
 .found { margin: 0; font-size: 14px; padding: 8px 18px; border: 2px solid #3366CC; color: #3366CC; }
@@ -196,19 +251,67 @@ border: 2px solid #d4ff00;
 
 
 
-/* ---------- bill ---------- */
+/* ---------- bill (1960s Swiss style: flat red, cream dials, mirrored columns) ---------- */
 #bill {
   display: none;
   position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
-  width: 540px; max-height: 80vh; overflow-y: auto; box-sizing: border-box;
-  background: #F4F1EA; color: #1A1A1A; font-family: monospace; padding: 30px;
+  width: 720px; max-height: 92vh; overflow-y: auto; box-sizing: border-box;
+  padding: 26px 30px 22px;
+  background: #E8412C; color: #1A1A1A;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
   box-shadow: 0 30px 80px rgba(0,0,0,0.7);
+  --ai: #1A1A1A;      /* Apertus   */
+  --wiki: #257de0;    /* Wikipedia */
+  --field: #D9D4CA;   /* grey column fields */
 }
-#bill h2 { text-align: center; letter-spacing: 3px; margin-top: 0; }
-#bill .row span:last-child { white-space: nowrap; }
-#bill .row { display: flex; justify-content: space-between; gap: 16px; border-bottom: 1px dashed #B9B2A2; padding: 7px 0; font-size: 13px; }
-#bill .total { font-weight: bold; border-bottom: 2px solid #1A1A1A; }
-#bill p { color: #555; font-size: 12px; }
+#bill h2 { font-size: 22px; font-weight: bold; margin: 0 0 14px; letter-spacing: 0; }
+
+/* dials */
+#bill .dials { display: flex; gap: 18px; }
+#bill .dial { flex: 1; width: 100%; height: auto; display: block; }
+#bill .dial .value { font-size: 38px; font-weight: bold; fill: #1A1A1A; }
+#bill .dial .unit { font-size: 16px; font-weight: normal; }
+#bill .dial .caption, #bill .dial .scale { font-size: 11px; fill: #1A1A1A; }
+#bill .dial .share { font-size: 13px; font-weight: bold; fill: #1A1A1A; }
+
+/* legend: dots on a thin line */
+#bill .legend { display: flex; gap: 22px; margin: 10px 0 16px; padding-top: 10px;
+                border-top: 1.5px solid #1A1A1A; font-size: 12px; }
+#bill i { display: inline-block; width: 11px; height: 11px; border-radius: 50%;
+          margin-right: 6px; vertical-align: -1px; }
+#bill i.ai, #bill .seg.ai { background: var(--ai); }
+#bill i.wiki, #bill .seg.wiki { background: var(--wiki); }
+#bill i.own { background: none; border: 1.5px solid #1A1A1A; box-sizing: border-box; }
+
+/* mirrored column chart */
+#bill .mirror { display: flex; gap: 8px; }
+#bill .side { width: 16px; display: flex; flex-direction: column; justify-content: space-around;
+              padding: 22px 0 40px; }
+#bill .side span { writing-mode: vertical-rl; transform: rotate(180deg); font-size: 11px; white-space: nowrap; }
+#bill .cols { flex: 1; display: flex; gap: 3px; }
+#bill .col { flex: 1; display: flex; flex-direction: column; cursor: default; }
+#bill .num { background: var(--field); font-size: 11px; text-align: center; padding: 4px 0; }
+#bill .field {
+  height: 110px; display: flex; flex-direction: column; justify-content: flex-end;
+  /* thin red grid lines, like the printed chart */
+  background: var(--field) repeating-linear-gradient(to top, transparent 0 26.5px, #E8412C 26.5px 27.5px);
+}
+#bill .field.up { margin-bottom: 0; border-bottom: 2px solid #1A1A1A; }
+#bill .field.down { flex-direction: column-reverse; justify-content: flex-end;
+  background: var(--field) repeating-linear-gradient(to bottom, transparent 0 26.5px, #E8412C 26.5px 27.5px); }
+#bill .seg { flex: none; }
+#bill .qlabel { font-size: 12px; text-align: center; padding-top: 6px; color: #1A1A1A; }
+#bill .qlabel i { margin-right: 4px; width: 9px; height: 9px; }
+#bill .col:hover .num { background: #F2EEE3; }
+
+#bill .foot { font-size: 10px; margin: 16px 0 0; color: #1A1A1A; opacity: 0.75; }
+
+/* hover tooltip */
+#billTip {
+  display: none; position: absolute; max-width: 260px; pointer-events: none;
+  background: #1A1A1A; color: #F2EEE3; font-size: 11px; line-height: 1.4;
+  padding: 6px 8px;
+}
 
 /* the terminal input line */
 .inputLine { display: flex; gap: 8px; padding: 10px 14px 12px; border-top: 1px solid #EEE; }
