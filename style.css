@@ -27,7 +27,7 @@ XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX */
 }
 
 #collage img {
-  position: absolute;
+  position: fixed;
   opacity: 0;
 }
 
@@ -92,17 +92,25 @@ XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX */
   position: fixed; top: 64px; left: 24px;
   width: 460px; box-sizing: border-box;
   padding: 24px 26px;
-  background: rgba(24, 24, 24, 0.88);
-  border: 1px solid #3d3d3d; border-radius: 16px;
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid #e7e7e7;
+  color: #000000;
 }
 .level {
   display: inline-block; font-family: monospace; font-size: 12px;
-  padding: 4px 10px; border-radius: 999px; border: 1px solid #9AA1B5; color: #C9CEDB;
+  padding: 4px 10px; border-radius: 999px; border: 1px solid #9AA1B5; color: #000000;
 }
 .level.medium { border-color: #F2B52E; color: #F2B52E; }
 .level.hard { border-color: #FF6A4A; color: #FF6A4A; }
 #questionCard h1 { font-size: 26px; line-height: 1.25; margin: 14px 0 18px; }
-#chosen { font-family: monospace; font-size: 13px; color: #9AA1B5; margin: 0; }
+/* the 3 possible answers */
+#answers { display: flex; flex-direction: column; gap: 8px; margin: 0 0 18px; }
+.answer {
+  margin: 0; text-align: left; font-size: 15px; padding: 10px 14px;
+  color: #000000; border: 1px solid #cecece;
+}
+.answer.picked { background: #000000; color: #ffffff; border-color: #000000; }
+#chosen { font-family: monospace; font-size: 13px; color: #000000; margin: 0; }
 
 button {
   font-size: 16px; padding: 12px 22px; margin: 0 8px 0 0;
@@ -110,12 +118,17 @@ button {
   
 }
 
+
+
 button:hover{
 border: 2px solid #d4ff00;
 }
 
 .next { display: none; border: 2px solid white; margin-top: 16px; }
 
+.nextButton{
+  color: #000000;
+}
 
 /* ---------- search-tool-section ---------- */
 

@@ -11,14 +11,22 @@ const WIKI_LANG = "en";    // "de" for German Wikipedia
 
 // the questions, from easy to hard
 const QUESTIONS = [
-  { level: "easy",   text: "What is the capital of Switzerland?", images:  ["q1"] },
-  { level: "easy",   text: "How high is the Matterhorn?", images:  ["q2"] },
-  { level: "easy",   text: "When was the Swiss supercomputing centre CSCS founded?", images:  ["q2"] },
-  { level: "medium", text: "Which lake cools the supercomputer in Lugano?", images:  ["q3"] },
-  { level: "medium", text: "How much electricity do Swiss data centres use?", images:  ["q4"] },
-  { level: "medium", text: "What causes algae blooms in lakes?", images:  ["q5"]},
-  { level: "hard",   text: "Compare hydropower and nuclear power in Switzerland.", images:  ["q6"] },
-  { level: "hard",   text: "Write 100 words about why data centres need water.", images:  ["q7"] }
+  { level: "easy",   text: "What is the capital of Switzerland?", images:  ["q1"],
+    answers: ["Zurich", "Bern", "Geneva"] },
+  { level: "easy",   text: "How high is the Matterhorn?", images:  ["q2"],
+    answers: ["3,970 m", "4,478 m", "4,810 m"] },
+  { level: "easy",   text: "When was the Swiss supercomputing centre CSCS founded?", images:  ["q2"],
+    answers: ["1971", "1991", "2011"] },
+  { level: "medium", text: "Which lake cools the supercomputer in Lugano?", images:  ["q3"],
+    answers: ["Lake Lugano", "Lake Maggiore", "Lake Geneva"] },
+  { level: "medium", text: "How much electricity do Swiss data centres use?", images:  ["q4"],
+    answers: ["about 0.5 % of Swiss electricity", "about 4 % of Swiss electricity", "about 20 % of Swiss electricity"] },
+  { level: "medium", text: "What causes algae blooms in lakes?", images:  ["q5"],
+    answers: ["Too many nutrients (phosphorus, nitrogen)", "Too much salt", "Too little sunlight"] },
+  { level: "hard",   text: "Compare hydropower and nuclear power in Switzerland.", images:  ["q6"],
+    answers: ["Hydro is the larger share", "Nuclear is the larger share", "They are exactly equal"] },
+  { level: "hard",   text: "Write 100 words about why data centres need water.", images:  ["q7"],
+    answers: ["For cooling", "For cleaning the servers", "For generating electricity on site"] }
 ];
 
 // published estimates per AI answer
@@ -47,8 +55,19 @@ function showQuestion() {
   $("nextButton").style.display = "none";
   $("terminal").style.display = "none";
   $("wiki").style.display = "none";
-  $("answers").innerText = "";
-  
+
+  // the 3 possible answers: one button each, click to pick one
+  $("answers").innerHTML = "";
+  q.answers.forEach(function (answer) {
+    let button = document.createElement("button");
+    button.className = "answer";
+    button.innerText = answer;
+    button.onclick = function () {
+      document.querySelectorAll("#answers .answer").forEach(b => b.classList.remove("picked"));
+      button.classList.add("picked");
+    };
+    $("answers").appendChild(button);
+  });
 
   document.querySelectorAll("#collage img").forEach(img => {
     img.classList.toggle("visible", Number(img.dataset.from) <= index +1);
