@@ -1,33 +1,52 @@
-# Search or AI? – given questions, Wikipedia vs. Ollama
+# Behind the Prompt
 
-## Before you start
-1. Open the Ollama app (llama icon in the menu bar).
-2. `ollama list` in the Terminal shows your model.
-3. Internet for Wikipedia.
+8 questions. For each one you choose: search Wikipedia yourself, or ask the AI
+(Apertus 8B, running on this laptop with Ollama).
+First a start card: people can explore the collage, then press "Start →".
+For every question you pick Wikipedia or AI, find the answer there and then
+type YOUR answer into the question card (Enter or ✓). In the AI window you can
+ask as often as you like – every prompt counts on the bill.
+The collage is always there, darkened to 40%. Hover over a piece → it lights up
+to 100% and its info box appears. A timer counts how long you need for each
+question and jumps back to 0 when it's answered. At the end: the bill, then the
+whole picture ("Show all info").
 
-## Open the website
-1. Open this folder in Visual Studio Code.
-2. Right-click `index.html` → **Open with Live Server**.
-3. Top right shows "AI model: …" → Ollama is connected.
+## Start
+1. Open the Ollama app.
+2. Apertus must be installed once:
+   `ollama run hf.co/jondale/Apertus-8B-Instruct-2509-GGUF:Q4_K_M`
+3. Open this folder in VS Code → right click `index.html` → "Open with Live Server".
 
-## How it works
-- Top left: the question (8 questions: easy → medium → hard).
-- Choose **Search Wikipedia** or **Ask AI**.
-- Only the chosen tool appears, as a small window bottom right:
-  - **AI** → terminal window. The user **types the question** after `>>>` and presses Enter. The answer streams in live (thinking in grey).
-  - **Wikipedia** → Wikipedia window. The user **types the question** (or own search words) and presses Enter → results → article → **I found it ✓**.
-- The time counts from the moment the tool is chosen (typing included).
-- After question 8: **Get my bill**.
+Test the layout: add `?all` to the address (e.g. `http://127.0.0.1:5500/index.html?all`)
+→ all pieces at 100% + all info boxes at once.
 
-## Change things (top of script.js)
-- Questions + levels: `QUESTIONS`
-- German Wikipedia: `WIKI_LANG = "de"`
-- A specific model: `MODEL = "bonsai-2:2b"`
+## Files
+- `index.html` – the page
+- `style.css` – the look (black, white dots, red)
+- `script.js` – questions, Wikipedia, AI, collage, bill
+- `masks.js` – hover areas of the pieces (made from the pictures, don't edit)
+- `img/pieces/` – the 8 collage pieces (transparent background):
+  village, dam, pipe_lake (red), plant, powerlines, pipe_dc (grey), datacenter, you
 
-## If it says "Ollama not reachable"
-- Open the Ollama app, open the site with Live Server.
-- Still blocked? Quit Ollama, then: `OLLAMA_ORIGINS="*" ollama serve`
+## Change things (all in script.js)
+- Questions: `QUESTIONS` (section 1)
+- Darkness of the pieces: style.css → `.piece { filter: brightness(.22) }`
+  (.22 = 22%, 1 = 100%)
+- Info texts: `title` and `lines` in `PIECES`
+- Position of a box: `box: [x, y]`, the dot it points to: `dot: [x, y]`
+  (pixels on the collage, 2576 × 1399)
 
-## Numbers on the bill
-- AI per answer: 0.24–2.9 Wh, 0.26–50 ml (Google 2025, EPRI, Ren)
-- Wikipedia: not priced (no published figure per search) → your time is shown.
+## Replace a picture
+Export the piece at the same size as the collage (2576 × 1399 or bigger, same ratio),
+with a transparent background, and save it as `img/pieces/<name>.webp`
+(or .png – then change ".webp" in script.js, function buildCollage).
+If the piece moves, the hover area (masks.js) must be made again.
+
+## The concept in the code
+- **Heat:** every AI prompt travels through the picture (the pieces flash one after
+  another) and leaves the chain a bit brighter: data centre first, then pipes,
+  power lines, power plant, dam. Wikipedia only makes the data centre flicker.
+  Change it in script.js → `HEAT_CHAIN`, `DARK`, `RAMP`.
+- **The bill:** 01 time vs resources (time saved with AI, what it cost, easy
+  questions where a search was enough) · 02 at scale (all of Switzerland, and
+  1 billion AI messages a day worldwide) · 03 this time (Apertus ran on the laptop).
