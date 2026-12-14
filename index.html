@@ -15,11 +15,15 @@
 
   <!-- Collage in Background-->
   <section id="collage">
-    <img id="Stausee" src="library/collage/Stausee.png">
-    <img id="Stromleitung-Vector" src="library/collage/Stromleitung-Vector.png">
-    <img id="AKW-Goesgen-Drone" src="library/collage/AKW-Goesgen-Drone.png">
-    <img id="House" src="library/collage/House.png">
-    <img id="House_02" src="library/collage/House_02.png">
+    <img data-from="1" id="Zuerich_01" src="library/collage/Zuerich_01.jpg">
+    <img data-from="2" id="Aletschgletscher_01" src="library/collage/Aletschgletscher_01.png">
+    <img data-from="3" id="Stausee" src="library/collage/Stausee.png">
+    <img data-from="3" id="Stromleitung-Vector" src="library/collage/Stromleitung-Vector.png">
+    <img data-from="4" id="AKW-Goesgen-Drone" src="library/collage/AKW-Goesgen-Drone.png">
+    <img data-from="5" id="House" src="library/collage/House.png">
+    <img data-from="5" id="House_02" src="library/collage/House_02.png">
+
+    
   </section>
 
   <!-- 3. QUESTION CARD (top left) -->
@@ -27,38 +31,53 @@
     <span id="level" class="level">easy</span>
     <h1 id="question">…</h1>
     <div id="choices">
-      <button id="wikiButton" class="wikiChoice">Search Wikipedia</button>
-      <button id="aiButton" class="aiChoice">Ask AI</button>
+    
     </div>
     <p id="chosen"></p>
     <button id="nextButton" class="next">Next question →</button>
   </section>
 
-  <!-- 4a. SMALL WINDOW: terminal (AI), bottom right -->
-  <section id="terminal" class="toolWindow">
-    <div class="bar">
-      <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
-      <span id="windowTitle">you — ollama run …</span>
-    </div>
-    <div id="log"></div>
-    <!-- the user types the question here -->
-    <div class="inputLine">
-      <span class="prompt">&gt;&gt;&gt;</span>
-      <input id="aiInput" type="text" placeholder="Send a message" autocomplete="off">
-    </div>
-  </section>
 
-  <!-- 4b. SMALL WINDOW: Wikipedia, bottom right -->
-  <section id="wiki" class="toolWindow">
-    <div class="wikiBar">
-      <span class="wikiLogo">W</span>
-      <input id="wikiInput" type="text" autocomplete="off">
-      <button id="wikiGo" class="wikiBtn">Search</button>
-    </div>
-    <div id="wikiResults"></div>
-    <div id="wikiArticle"></div>
-    <div class="wikiFooter"><button id="foundButton" class="found">I found it ✓</button></div>
+
+  
+
+
+  <section id="search-tool-section">
+    <!-- 4a. SMALL WINDOW: terminal (AI), bottom right -->
+    <section id="terminal" class="toolWindow">
+      <div class="bar">
+        <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
+        <span id="windowTitle">AI Chatbot</span>
+      </div>
+      <div id="log"></div>
+      <!-- the user types the question here -->
+      <div class="inputLine">
+        <span class="prompt">&gt;&gt;&gt;</span>
+        <input id="aiInput" type="text" placeholder="Send a message" autocomplete="off">
+      </div>
+    </section>
+    
+    <!-- 4b. SMALL WINDOW: Wikipedia, bottom right -->
+    <section id="wiki" class="toolWindow">
+        <div class="wikiBar">
+          <span class="wikiLogo">W</span>
+          <input id="wikiInput" type="text" autocomplete="off">
+          <button id="wikiGo" class="wikiBtn">Search</button>
+        </div>
+        <div id="wikiResults"></div>
+        <div id="wikiArticle"></div>
+        <div class="wikiFooter"><button id="foundButton" class="found">I found it ✓</button></div>
+    </section>
+    <!-- 4c. TOOL BUTTON: Wikipedia or AI -->
+    <section id="search-tool">
+      <button id="wikiButton" class="wikiChoice">Search Wikipedia</button>
+      <button id="aiButton" class="aiChoice">Ask AI</button>
+    </section>      
   </section>
+  
+
+
+
 
   <!-- 5. THE BILL -->
   <section id="bill"></section>

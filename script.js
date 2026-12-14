@@ -11,14 +11,14 @@ const WIKI_LANG = "en";    // "de" for German Wikipedia
 
 // the questions, from easy to hard
 const QUESTIONS = [
-  { level: "easy",   text: "What is the capital of Switzerland?" },
-  { level: "easy",   text: "How high is the Matterhorn?" },
-  { level: "easy",   text: "When was the Swiss supercomputing centre CSCS founded?" },
-  { level: "medium", text: "Which lake cools the supercomputer in Lugano?" },
-  { level: "medium", text: "How much electricity do Swiss data centres use?" },
-  { level: "medium", text: "What causes algae blooms in lakes?" },
-  { level: "hard",   text: "Compare hydropower and nuclear power in Switzerland." },
-  { level: "hard",   text: "Write 100 words about why data centres need water." }
+  { level: "easy",   text: "What is the capital of Switzerland?", images:  ["q1"] },
+  { level: "easy",   text: "How high is the Matterhorn?", images:  ["q2"] },
+  { level: "easy",   text: "When was the Swiss supercomputing centre CSCS founded?", images:  ["q2"] },
+  { level: "medium", text: "Which lake cools the supercomputer in Lugano?", images:  ["q3"] },
+  { level: "medium", text: "How much electricity do Swiss data centres use?", images:  ["q4"] },
+  { level: "medium", text: "What causes algae blooms in lakes?", images:  ["q5"]},
+  { level: "hard",   text: "Compare hydropower and nuclear power in Switzerland.", images:  ["q6"] },
+  { level: "hard",   text: "Write 100 words about why data centres need water.", images:  ["q7"] }
 ];
 
 // published estimates per AI answer
@@ -47,6 +47,12 @@ function showQuestion() {
   $("nextButton").style.display = "none";
   $("terminal").style.display = "none";
   $("wiki").style.display = "none";
+  $("answers").innerText = "";
+  
+
+  document.querySelectorAll("#collage img").forEach(img => {
+    img.classList.toggle("visible", Number(img.dataset.from) <= index +1);
+  });
 }
 
 function finishQuestion(via, note) {
@@ -140,7 +146,7 @@ $("foundButton").onclick = function () {
 // ---------- 6. AI (small terminal window, bottom right) ----------
 $("aiButton").onclick = function () {
   $("choices").style.display = "none";
-  $("chosen").innerText = "type the question into the AI…";
+  $("chosen").innerText = "search with AI…";
   $("terminal").style.display = "flex";
   $("aiInput").disabled = false;
   $("aiInput").value = "";
@@ -272,9 +278,10 @@ async function checkOllama() {
     let data = await (await fetch(OLLAMA_URL + "/api/tags")).json();
     if (!MODEL) MODEL = data.models.length ? data.models[0].name : "";
     $("status").innerText = MODEL ? "AI model: " + MODEL : "no model installed";
-    $("windowTitle").innerText = "you — ollama run " + MODEL;
+    $("windowTitle").innerText = "you — LLM";
   } catch (e) {
     $("status").innerText = "Ollama not reachable";
     $("status").className = "error";
   }
 }
+
