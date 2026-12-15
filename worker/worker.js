@@ -29,9 +29,9 @@ export default {
       return new Response("Not allowed", { status: 403, headers: cors });
     }
 
-    // the website only sends the question; the Worker decides model + limits
+    // the website only sends the question; the Worker decides the model
     const { question } = await request.json();
-    if (!question || question.length > 1000) {
+    if (!question) {
       return new Response("Bad question", { status: 400, headers: cors });
     }
 
@@ -45,10 +45,9 @@ export default {
       body: JSON.stringify({
         model: MODEL,
         messages: [
-          { role: "system", content: "Answer briefly and clearly, in at most 80 words." },
+          { role: "system", content: "Answer clearly." },
           { role: "user", content: question }
         ],
-        max_tokens: 300,
         stream: true
       })
     });

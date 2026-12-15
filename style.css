@@ -129,6 +129,7 @@ XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX */
   color: #000000;
   background-color: white;
   border-color: #000000;
+  border: 2px;
   top:50%;
   left: 50%;
   border: solid;
@@ -313,6 +314,25 @@ border: 2px solid #d4ff00;
 #bill .qlabel { font-size: 12px; text-align: center; padding-top: 6px; color: #1A1A1A; }
 #bill .qlabel i { margin-right: 4px; width: 9px; height: 9px; }
 #bill .col:hover .num { background: #F2EEE3; }
+
+/* map: how far an e-bike would get around Lugano */
+#bill .bikeMap { margin-top: 22px; padding-top: 12px; border-top: 1.5px solid #1A1A1A; }
+#bill .bikeMap h3 { font-size: 22px; margin: 0 0 4px; }
+#bill .bikeMap p { font-size: 12px; line-height: 1.4; margin: 0 0 12px; }
+#bill .bikeMap svg { display: block; width: 100%; height: auto; box-sizing: border-box;
+                     background: #E8412C; border: 8px solid #F2EEE3; }
+#bill .bikeMap .lake { fill: #F2EEE3; }
+#bill .bikeMap .road { fill: none; stroke: #1A1A1A; stroke-width: 1.2; stroke-opacity: 0.5; }
+#bill .bikeMap .road.ridden { stroke-width: 5; stroke-opacity: 1; }
+#bill .bikeMap .place { fill: #F2EEE3; stroke: #1A1A1A; stroke-width: 1.2; }
+#bill .bikeMap .place.reached { fill: #1A1A1A; }
+#bill .bikeMap text { font-size: 12px; fill: #1A1A1A; }
+#bill .bikeMap text.reached { font-weight: bold; }
+#bill .bikeMap .end { fill: #000000; stroke: #1A1A1A; stroke-width: 2.5; }
+#bill .bikeMap .tag { fill: #F2EEE3; }
+#bill .bikeMap .endLabel { font-size: 18px; font-weight: bold; }
+#bill .bikeMap .lakeName { font-style: italic; }
+#bill .bikeMap .scaleBar { fill: none; stroke: #1A1A1A; stroke-width: 1.2; }
 
 #bill .foot { font-size: 10px; margin: 16px 0 0; color: #1A1A1A; opacity: 0.75; }
 

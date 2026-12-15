@@ -240,13 +240,17 @@ async function askAI(q) {
     let loading = (Date.now() - aiStart) / 1000;
     if (askedAt === index) aiSeconds += loading;   // only if still on the same question
     addLine("meta", "answered by " + MODEL_LABEL + " via Public AI · " + loading.toFixed(1) + " s" + (tokens ? " · " + tokens + " tokens" : ""));
-    $("chosen").innerText = "now click the right answer";
+    if (askedAt === index) $("chosen").innerText = "pick an answer, or ask the AI again";
   } catch (e) {
     answerBox.remove();
     addLine("error", "Could not reach the AI: " + e.message);
+    if (askedAt === index) $("chosen").innerText = "type the question into the AI…";
+  }
+
+  // unlock the input again, so more questions can be asked
+  if (askedAt === index) {
     $("aiInput").disabled = false;
     $("aiInput").focus();
-    $("chosen").innerText = "type the question into the AI…";
   }
 }
 
@@ -280,11 +284,25 @@ function showBill() {
   let aiEnergy = aiSec * AI_WH_PER_SECOND, wikiEnergy = pages * WIKI_WH_PER_PAGE;
   let water = aiWater + wikiWater, energy = aiEnergy + wikiEnergy;
 
-  const GLASS_ML = 250;                      // water dial: 0 – one glass
-  const LED_WH = 10;                         // power dial: 0 – one hour of a 10 W LED bulb
+  const GLASS_ML = 250;                      // water dial counts in glasses
+  const LED_WH = 10;                         // power dial counts in hours of a 10 W LED bulb
+
+  // the dials grow with the amount used: 1, 2, 5, 10, 20, 50, 100 … glasses / hours
+  function dialSteps(amount) {
+    let power = 1;
+    while (true) {
+      for (let step of [1, 2, 5]) if (step * power >= amount) return step * power;
+      power *= 10;
+    }
+  }
+  let glasses = dialSteps(water / GLASS_ML), ledHours = dialSteps(energy / LED_WH);
+
+  // big amounts in litres and kWh: [number, unit]
+  function waterText(ml) { return ml < 1000 ? [ml.toFixed(1), "ml"] : [(ml / 1000).toFixed(2), "l"]; }
+  function energyText(wh) { return wh < 1000 ? [wh.toFixed(2), "Wh"] : [(wh / 1000).toFixed(2), "kWh"]; }
 
   // ---- 1. two dials (like a cardboard volvelle) ----
-  function dial(value, max, unit, digits, caption, maxLabel, aiVal, wikiVal) {
+  function dial(value, max, [number, unit], caption, maxLabel, aiVal, wikiVal) {
     const cx = 150, cy = 150;
     const pt = (r, a) => (cx + r * Math.cos(a * Math.PI / 180)).toFixed(1) + " " + (cy + r * Math.sin(a * Math.PI / 180)).toFixed(1);
     const ring = (r1, r2, a0, a1) =>
@@ -301,15 +319,16 @@ function showBill() {
     let total = aiVal + wikiVal;
     let aiPct = total ? Math.round(aiVal / total * 100) : 0;
 
-    return '<svg viewBox="0 0 300 252" class="dial" role="img" aria-label="' + value.toFixed(digits) + ' ' + unit + ' ' + caption + '">' +
+    return '<svg viewBox="0 0 300 252" class="dial" role="img" aria-label="' + number + ' ' + unit + ' ' + caption + '">' +
       '<path d="' + ring(108, 146, 180, 360) + '" fill="#F2EEE3"/>' +                          // cream scale
       (frac > 0 ? '<path d="' + ring(130, 146, 180, aVal) + '" fill="#F5C400"/>' : "") +   // yellow = how much
       ticks +
       '<path d="M' + pt(150, aVal - 3) + " L" + pt(150, aVal + 3) + " L" + pt(136, aVal) + ' Z" fill="#1A1A1A"/>' + // pointer
       '<text x="' + (cx - 127) + '" y="' + (cy + 18) + '" class="scale" text-anchor="middle">0</text>' +
-      '<text x="' + (cx + 127) + '" y="' + (cy + 18) + '" class="scale" text-anchor="middle">' + maxLabel + '</text>' +
+      '<text x="' + (cx + 146) + '" y="' + (cy + 18) + '" class="scale" text-anchor="end">' + maxLabel[0] +
+        '<tspan x="' + (cx + 146) + '" dy="13">' + maxLabel[1] + '</tspan></text>' +
       '<circle cx="' + cx + '" cy="' + cy + '" r="98" fill="#A9CBE6"/>' +                        // blue disc
-      '<text x="' + cx + '" y="' + (cy - 30) + '" class="value" text-anchor="middle">' + value.toFixed(digits) +
+      '<text x="' + cx + '" y="' + (cy - 30) + '" class="value" text-anchor="middle">' + number +
         '<tspan class="unit"> ' + unit + '</tspan></text>' +
       '<text x="' + cx + '" y="' + (cy - 10) + '" class="caption" text-anchor="middle">' + caption + '</text>' +
       '<circle cx="' + cx + '" cy="' + cy + '" r="7" fill="#fff" stroke="#8a8a8a" stroke-width="3"/>' + // pivot
@@ -321,8 +340,8 @@ function showBill() {
   }
   let dials =
     '<div class="dials">' +
-      dial(water,  GLASS_ML, "ml", 1, "water", "1 glass", aiWater, wikiWater) +
-      dial(energy, LED_WH,   "Wh", 2, "electricity", "1 h LED", aiEnergy, wikiEnergy) +
+      dial(water,  glasses * GLASS_ML, waterText(water), "water", [glasses, glasses === 1 ? "glass" : "glasses"], aiWater, wikiWater) +
+      dial(energy, ledHours * LED_WH, energyText(energy), "electricity", [ledHours + " h", "LED lamp"], aiEnergy, wikiEnergy) +
     '</div>';
 
   // ---- 2. mirrored columns: water up, electricity down ----
@@ -360,9 +379,10 @@ function showBill() {
     '</div>';
 
   $("bill").innerHTML =
-    "<h2>Backstage Bill</h2>" + dials + legend + columns +
+    "<h2>Backstage Bill</h2>" + dials + legend + columns + bikeMap(energy) +
     '<p class="foot">Apertus ' + AI_ML_PER_SECOND + ' ml + ' + AI_WH_PER_SECOND + ' Wh / second &nbsp;·&nbsp; Wikipedia ' +
-    WIKI_ML_PER_PAGE + ' ml + ' + WIKI_WH_PER_PAGE + ' Wh / page</p>' +
+    WIKI_ML_PER_PAGE + ' ml + ' + WIKI_WH_PER_PAGE + ' Wh / page &nbsp;·&nbsp; e-bike ' +
+    EBIKE_WH_PER_KM + ' Wh / km</p>' +
     '<div id="billTip"></div>';
   $("bill").style.display = "block";
 
