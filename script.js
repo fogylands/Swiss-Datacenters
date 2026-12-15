@@ -47,6 +47,7 @@ let log = [];              // { question, answer, via, seconds, aiSeconds, wikiP
 let start = 0;
 let via = "own knowledge"; // changes to "Wikipedia" or "AI" when a tool is opened
 let currentArticle = "";
+let pickedAnswer = null;   // the selected answer, not submitted yet
 let aiCount = 0, wikiCount = 0;
 let aiSeconds = 0;         // this question: seconds Apertus was loading (all prompts together)
 let wikiPages = 0;         // this question: Wikipedia articles opened
@@ -67,13 +68,20 @@ function showQuestion() {
   $("terminal").style.display = "none";
   $("wiki").style.display = "none";
 
-  // the 3 possible answers: one button each, click = submit + next question
+  // the 3 possible answers: one button each, click = select (can still be changed)
   $("answers").innerHTML = "";
+  pickedAnswer = null;
+  $("submitButton").disabled = true;
   q.answers.forEach(function (answer) {
     let button = document.createElement("button");
     button.className = "answer";
     button.innerText = answer;
-    button.onclick = function () { submitAnswer(answer); };
+    button.onclick = function () {
+      document.querySelectorAll(".answer.picked").forEach(b => b.classList.remove("picked"));
+      button.classList.add("picked");
+      pickedAnswer = answer;
+      $("submitButton").disabled = false;
+    };
     $("answers").appendChild(button);
   });
 
@@ -83,7 +91,12 @@ function showQuestion() {
   });
 }
 
-// an answer was clicked: write it down, then go to the next question
+// "Submit answer" was clicked: send the selected answer
+$("submitButton").onclick = function () {
+  if (pickedAnswer !== null) submitAnswer(pickedAnswer);
+};
+
+// write the answer down, then go to the next question
 function submitAnswer(answer) {
   let seconds = Math.round((Date.now() - start) / 100) / 10;
   log.push({ question: QUESTIONS[index].text, answer: answer, via: via, seconds: seconds,
