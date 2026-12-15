@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bill chart ideas</title>
+<style>
+  :root { --paper: #F2EEE3; --ink: #1A1A1A; --ai: #E8412C; --wiki: #257de0; --grey: #C9C2B2; --water: #6FA8D6; --power: #F5C400; }
+  body { margin: 0; padding: 28px 32px 60px; background: #DAD5C8; color: var(--ink); font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
+  h1 { font-size: 28px; margin: 0 0 14px; }
+  nav { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 24px; font-size: 14px; }
+  button { font: inherit; padding: 8px 14px; border: 1.5px solid var(--ink); background: none; color: var(--ink); cursor: pointer; }
+  button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  main { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(560px, 100%), 1fr)); gap: 28px; align-items: start; max-width: 1480px; }
+  article { background: var(--paper); padding: 24px 28px 20px; }
+  article.dark { background: var(--ink); color: var(--paper); }
+  h2 { font-size: 21px; margin: 0 0 14px; }
+  svg.chart { display: block; width: 100%; height: auto; overflow: visible; }
+  svg text { font-size: 13px; fill: currentColor; }
+  svg .b { font-weight: bold; }
+  svg .big { font-size: 17px; font-weight: bold; }
+  .note { font-size: 13px; line-height: 1.45; margin: 14px 0 0; }
+  .ai { fill: var(--ai); } .wiki { fill: var(--wiki); } .grey { fill: var(--grey); }
+  .water { fill: var(--water); } .power { fill: var(--power); } .ink { fill: var(--ink); }
+  [data-tip]:hover { opacity: .75; }
+  #tip { position: fixed; display: none; pointer-events: none; max-width: 260px; padding: 6px 9px; font-size: 12px; line-height: 1.4; background: var(--ink); color: #fff; border: 1px solid #777; }
+</style>
+</head>
+<body>
+<h1>Six ideas for the chart on the bill</h1>
+<nav><span>Example quiz:</span><button data-quiz="mixed">Mixed</button><button data-quiz="wiki">Wikipedia only</button><button data-quiz="heavy">A lot of AI</button></nav>
+<main id="cards"></main>
+<div id="tip"></div>
+<script>
+// made-up quiz results, same rates as script.js
+const QUIZZES = {
+  mixed: { ai: [0, 4.2, 12.8, 0, 7.5, 0, 9.1, 18.4], pages: [0, 0, 0, 2, 1, 0, 0, 0] },
+  wiki:  { ai: [0, 0, 0, 0, 0, 0, 0, 0],             pages: [0, 1, 3, 0, 2, 0, 1, 4] },
+  heavy: { ai: [22, 35, 60, 18, 41, 0, 75, 120],     pages: [0, 0, 0, 2, 1, 0, 0, 0] }
+};
+const TOPICS = ["Capital", "Matterhorn", "CSCS", "Lake", "Electricity", "Algae", "Hydropower", "Cooling water"];
+const ML = 1, WH = 0.34, PML = 0.5, PWH = 0.018, GLASS = 250, PHONE = 15;
+const sum = (a) => a.reduce((x, y) => x + y, 0);
+const num = (n) => n === 0 ? "0" : n < 1 ? n.toFixed(2) : n < 100 ? n.toFixed(1) : String(Math.round(n));
+// 0.1, 0.2, 0.5, 1, 2, 5 … : the amount one symbol stands for
+function unit(max, count, min) { let p = min; while (true) for (let s of (p *= 1, [1, 2, 5, 10])) { if (s === 10) { p *= 10; break; } if (max / (s * p) <= count) return +(s * p).toPrecision(3); } }
+
+// ---- symbols, all drawn in a 24 x 28 box ----
+const S = {
+  glass: "M3 1H21L18.5 27H5.5Z",
+  bulb: "M12 1A9 9 0 0 0 6.5 17.2C7.6 18.2 8 19 8 20.5H16C16 19 16.4 18.2 17.5 17.2A9 9 0 0 0 12 1ZM8.5 22H15.5V24H8.5ZM9.5 25.2H14.5V27H9.5Z",
+  drop: "M12 1C12 1 3 12 3 18A9 9 0 0 0 21 18C21 12 12 1 12 1Z",
+  chip: "M5 6H19V22H5ZM7 2H9V5H7ZM11 2H13V5H11ZM15 2H17V5H15ZM7 23H9V26H7ZM11 23H13V26H11ZM15 23H17V26H15ZM1 8H4V10H1ZM1 13H4V15H1ZM1 18H4V20H1ZM20 8H23V10H20ZM20 13H23V15H20ZM20 18H23V20H20Z",
+  book: "M1 5C5 3.5 9 4 11.3 6V24C9 22 5 21.5 1 23ZM23 5C19 3.5 15 4 12.7 6V24C15 22 19 21.5 23 23Z",
+  head: "M12 1C6.5 1 3.5 5 3.5 9.5C3.5 13.5 6 15 6.5 18V27H15V23H18.5C19.5 23 20 22.3 20 21.4V17.5H22L20 11.5C20.3 5 17 1 12 1Z"
+};
+function sym(name, cls, x, y, size = 28, part = 1) {          // part < 1: cut off on the right, like Isotype
+  let w = size * 24 / 28;
+  return `<svg x="${x}" y="${y}" width="${w * part}" height="${size}" viewBox="0 0 ${24 * part} 28" preserveAspectRatio="xMinYMin slice"><path class="${cls}" d="${S[name]}"/></svg>`;
+}
+const chart = (w, h, inner, label) => `<svg class="chart" viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}">${inner}</svg>`;
+const T = (x, y, s, cls = "", anchor = "start") => `<text x="${x}" y="${y}" class="${cls}" text-anchor="${anchor}">${s}</text>`;
+
+function build(quiz) {
+  const rows = quiz.ai.map((s, i) => ({ i, topic: TOPICS[i], aiMl: s * ML, wikiMl: quiz.pages[i] * PML, aiWh: s * WH, wikiWh: quiz.pages[i] * PWH }));
+  rows.forEach(r => { r.ml = r.aiMl + r.wikiMl; r.wh = r.aiWh + r.wikiWh; r.via = r.aiMl ? "ai" : r.wikiMl ? "wiki" : "own";
+    r.tip = `${r.i + 1}. ${r.topic}: ${num(r.ml)} ml water, ${num(r.wh)} Wh electricity, ${{ ai: "Apertus", wiki: "Wikipedia", own: "own knowledge" }[r.via]}${r.aiMl && r.wikiMl ? " + Wikipedia" : ""}`; });
+  const total = sum(rows.map(r => r.ml)), totalWh = sum(rows.map(r => r.wh));
+  const aiMl = sum(rows.map(r => r.aiMl)), wikiMl = total - aiMl, aiWh = sum(rows.map(r => r.aiWh)), wikiWh = totalWh - aiWh;
+  const cards = [];
+
+  // 1 ---- Isotype: who used how much? ----
+  {
+    const uMl = unit(Math.max(aiMl, wikiMl), 14, 1), uWh = unit(Math.max(aiWh, wikiWh), 14, 0.1);
+    const line = (name, cls, value, u, y) => { let s = "", n = value / u; for (let k = 0; k < n; k++) s += sym(name, cls, 150 + k * 33, y, 34, Math.min(n - k, 1)); if (n > 0 && n < 0.3) s += T(166, y + 22, num(value) + (name === "glass" ? " ml" : " Wh")); return s; };
+    let g = "", own = rows.filter(r => r.via === "own").length;
+    [["Apertus", "chip", aiMl, aiWh], ["Wikipedia", "book", wikiMl, wikiWh], ["Own knowledge", "head", 0, 0]].forEach(([name, icon, ml, wh], k) => {
+      let y = k * 122;
+      g += `<g data-tip="${name}: ${num(ml)} ml water, ${num(wh)} Wh electricity">` + T(0, y + 14, name, "big") + sym(icon, "ink", 8, y + 24, 66) + line("glass", "water", ml, uMl, y + 22) + line("bulb", "power", wh, uWh, y + 64) +
+        (ml ? "" : T(150, y + 62, k === 2 ? (own ? own + " of 8 questions, nothing used" : "not used") : "not used")) + `</g>`;
+    });
+    cards.push({ title: "1. Who used how much", svg: chart(620, 350, g, "Water and electricity by source"), note: `Each complete glass represents ${uMl} ml of water. Each complete bulb represents ${uWh} Wh of electricity.` });
+  }
+
+  // 2 ---- World Imperia: the same drops in every row, the question's share is coloured ----
+  {
+    const u = unit(total, 40, 0.1), n = Math.max(Math.round(total / u), 1), step = Math.min(500 / n, 22), size = step * 1.2;
+    let g = "", at = 0;
+    rows.forEach((r, k) => {
+      let y = k * 40, from = at, to = at + r.ml; at = to;
+      g += `<g data-tip="${r.tip}">` + T(0, y + 20, `${k + 1} ${r.topic}`, "b");
+      for (let j = 0; j < n; j++) { let mid = (j + 0.5) * u; let on = mid >= from && mid < to; g += sym("drop", on ? (mid < from + r.aiMl ? "ai" : "wiki") : "grey", 120 + j * step, y + 16 - size / 2, size); }
+      g += `</g>`;
+    });
+    cards.push({ title: "2. Share of every question", svg: chart(620, 320, g, "Share of the total water per question"), note: `Every row shows all the water of the quiz. Red: used by Apertus for this question. Blue: Wikipedia. Each drop represents ${u} ml.` });
+  }
+
+  // 3 ---- Soviet Union map: squares as territory ----
+  {
+    const u = unit(total, 220, 0.1);
+    let cells = [], left = [], g = "";
+    let order = rows.filter(r => r.ml > 0);
+    order.forEach(r => { let a = Math.round(r.aiMl / u), w = Math.max(Math.round(r.wikiMl / u), r.wikiMl ? 1 : 0); if (r.aiMl && !a) a = 1; for (let k = 0; k < a + w; k++) cells.push({ r, cls: k < a ? "ai" : "wiki" }); });
+    const H = Math.max(2, Math.round(Math.sqrt(cells.length / 2.4))), W = Math.ceil(cells.length / H), at = {}, scale = Math.min(60, 620 / Math.max(W, 1));
+    cells.forEach((q, k) => { q.x = Math.floor(k / H); q.y = q.x % 2 ? H - 1 - k % H : k % H; at[q.x + "," + q.y] = q; });
+    cells.forEach(q => g += `<rect data-tip="${q.r.tip}" class="${q.cls}" x="${q.x * scale + .75}" y="${q.y * scale + .75}" width="${scale - 1.5}" height="${scale - 1.5}"/>`);
+    let d = "";
+    cells.forEach(q => { const X = q.x * scale, Y = q.y * scale, o = (dx, dy) => (at[(q.x + dx) + "," + (q.y + dy)] || {}).r !== q.r;
+      if (o(-1, 0)) d += `M${X} ${Y}v${scale}`; if (o(1, 0)) d += `M${X + scale} ${Y}v${scale}`; if (o(0, -1)) d += `M${X} ${Y}h${scale}`; if (o(0, 1)) d += `M${X} ${Y + scale}h${scale}`; });
+    g += `<path d="${d}" fill="none" stroke="#1A1A1A" stroke-width="2.5" stroke-linecap="square"/>`;
+    order.forEach(r => { let m = cells.filter(q => q.r === r), q = m[Math.floor(m.length / 2)], x = (q.x + .5) * scale, y = (q.y + .5) * scale;
+      g += `<circle cx="${x}" cy="${y}" r="11" fill="#F2EEE3" stroke="#1A1A1A" stroke-width="1.5"/>` + `<text x="${x}" y="${y + 4.5}" text-anchor="middle" class="b">${r.i + 1}</text>`; });
+    let none = rows.filter(r => !r.ml).map(r => r.i + 1);
+    cards.push({ title: "3. Territories", svg: chart(620, H * scale + 6, g, "Squares of water per question"), note: `Surrounded by black lines: one question. Red: Apertus. Blue: Wikipedia. Each square stands for ${u} ml of water.${none.length ? " No territory: question " + none.join(", ") + "." : ""}` });
+  }
+
+  // 4 ---- Animals killed per second: the mass ----
+  {
+    const u = unit(total, 1100, 0.01), step = 12.4, per = 42;
+    let g = "", y = 0;
+    const block = (name, cls, ml) => { let n = Math.round(ml / u); if (!n) return; let s = "", lines = Math.ceil(n / per);
+      for (let k = 0; k < n; k++) s += `<use href="#d" class="${cls}" x="${k % per * step}" y="${y + Math.floor(k / per) * 14}"/>`;
+      g += `<g data-tip="${name}: ${num(ml)} ml">${s}</g>` + T(620, y + 10, name, "", "end") + T(620, y + 26, num(ml) + " ml", "b", "end"); y += Math.max(lines, 2) * 14 + 18; };
+    rows.forEach(r => { block((r.i + 1) + " " + r.topic, "ai", r.aiMl); block((r.i + 1) + " " + r.topic, "wiki", r.wikiMl); });
+    cards.push({ title: "4. The mass", svg: chart(620, Math.max(y, 40), `<defs><path id="d" transform="scale(.46)" d="${S.drop}"/></defs>` + g, "Many small drops per question"), note: `Every drop of the quiz. Red: Apertus. Blue: Wikipedia. Each drop represents ${u} ml.` });
+  }
+
+  // 5 ---- circles: area = electricity ----
+  {
+    const W = 620, H = 430, list = rows.filter(r => r.wh > 0).sort((a, b) => b.wh - a.wh), big = Math.max(...rows.map(r => r.wh), 1.5);
+    let k = 118 / Math.sqrt(big), placed, ok = false;
+    while (!ok) { placed = []; ok = true;
+      for (const r of list) { const R = Math.max(k * Math.sqrt(r.wh), 2), pad = R < 34 ? 62 : 8; let hit = null;
+        for (let t = 0; t < 2600 && !hit; t++) { const a = t * 0.35, q = t * 0.16, x = W / 2 + Math.cos(a) * q * 1.35, y = H / 2 + Math.sin(a) * q; const m = R + (R < 34 ? 24 : 0);
+          if (x - m < 0 || x + m > W || y - R < 0 || y + m > H) continue;
+          if (placed.every(p => Math.hypot(p.x - x, p.y - y) > p.R + R + Math.max(pad, p.pad))) hit = { r, x, y, R, pad }; }
+        if (!hit) { ok = false; k *= 0.93; break; } placed.push(hit); } }
+    let g = placed.map(({ r, x, y, R }) => { const inside = R >= 34;
+      return `<g data-tip="${r.tip}"><circle class="${r.via}" cx="${x}" cy="${y}" r="${R}"/>` +
+        (inside ? `<g style="color:#1A1A1A">` + T(x, y - 2, r.topic, "b", "middle") + T(x, y + 15, num(r.wh) + " Wh", "", "middle") + `</g>` : T(x, y + R + 14, r.topic, "b", "middle") + T(x, y + R + 29, num(r.wh) + " Wh", "", "middle")) + `</g>`; }).join("");
+    let own = rows.filter(r => !r.wh).map(r => r.topic);
+    cards.push({ dark: true, title: "5. Planets", svg: chart(W, H, g, "Circle area shows electricity per question"), note: `The size of the circles represents the electricity per question. Red: Apertus. Blue: Wikipedia.${own.length ? " No circle, own knowledge: " + own.join(", ") + "." : ""}` });
+  }
+
+  // 6 ---- real things: a glass and phone batteries ----
+  {
+    const top = 20, h = 270, full = Math.max(1, Math.ceil(total / GLASS)), gw = full === 1 ? 190 : Math.min(190, 290 / full), gap = 8;
+    const gh = full === 1 ? h : Math.min(h, gw * 1.42), base = top + h;
+    let g = "", id = 0;
+    for (let n = 0; n < full; n++) {
+      const x = n * (gw + gap), sl = gw * 0.11, shape = `M${x} ${base - gh}H${x + gw}L${x + gw - sl} ${base}H${x + sl}Z`;
+      g += `<clipPath id="g${n}"><path d="${shape}"/></clipPath><path d="${shape}" fill="#fff"/><g clip-path="url(#g${n})">`;
+      let at = -n * GLASS;
+      [...rows].sort((a, b) => (a.via === "wiki") - (b.via === "wiki")).forEach(r => [["ai", r.aiMl], ["wiki", r.wikiMl]].forEach(([cls, ml]) => { if (!ml) return; const y2 = base - (at + ml) / GLASS * gh, hh = ml / GLASS * gh; at += ml;
+        if (y2 < base && y2 + hh > base - gh) g += `<rect data-tip="${r.tip}" class="${cls}" x="${x}" y="${y2}" width="${gw}" height="${Math.max(hh - 1.2, .8)}"/>`; }));
+      g += `</g><path d="${shape}" fill="none" stroke="#1A1A1A" stroke-width="3"/>`;
+    }
+    g += T(0, base + 26, `${num(total)} ml water`, "big") + T(0, base + 44, full === 1 ? `${num(total / GLASS * 100)} % of a glass` : `${num(total / GLASS)} glasses`);
+    const phones = Math.max(1, Math.ceil(totalWh / PHONE)), cols = Math.max(1, Math.ceil(Math.sqrt(phones * 0.62))), lines = Math.ceil(phones / cols), ph = Math.min(h, (h - (lines - 1) * 8) / lines), pw = Math.min(ph * 0.52, (300 - cols * 8) / cols), p2 = pw / 0.52;
+    for (let n = 0; n < phones; n++) { const x = 330 + n % cols * (pw + 8), y = base - (lines - Math.floor(n / cols)) * (p2 + 8) + 8, part = Math.min(Math.max(totalWh / PHONE - n, 0), 1), m = Math.max(pw * .07, 1.5);
+      const a = Math.min(Math.max(aiWh / PHONE - n, 0), part), H2 = p2 - 2 * m;
+      g += `<g data-tip="Phone ${n + 1}: ${num(part * 100)} % charged"><rect x="${x}" y="${y}" width="${pw}" height="${p2}" rx="${pw * .12}" fill="#1A1A1A"/><rect x="${x + m}" y="${y + m}" width="${pw - 2 * m}" height="${H2}" fill="#fff"/><rect class="ai" x="${x + m}" y="${y + m + H2 * (1 - a)}" width="${pw - 2 * m}" height="${H2 * a}"/><rect class="wiki" x="${x + m}" y="${y + m + H2 * (1 - part)}" width="${pw - 2 * m}" height="${H2 * (part - a)}"/></g>`; }
+    g += T(330, base + 26, `${num(totalWh)} Wh electricity`, "big") + T(330, base + 44, totalWh < PHONE ? `${num(totalWh / PHONE * 100)} % of a phone charge` : `${num(totalWh / PHONE)} phone charges`);
+    cards.push({ title: "6. Real things", svg: chart(620, 340, g, "A glass of water and charged phones"), note: `Red: Apertus. Blue: Wikipedia. Lines in the glass: the questions. One glass holds 250 ml, one phone battery about 15 Wh (estimate).` });
+  }
+  return cards;
+}
+
+function show(name) {
+  document.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.quiz === name));
+  document.getElementById("cards").innerHTML = build(QUIZZES[name]).map(c => `<article class="${c.dark ? "dark" : ""}"><h2>${c.title}</h2>${c.svg}<p class="note">${c.note}</p></article>`).join("");
+}
+document.querySelector("nav").onclick = e => { if (e.target.dataset.quiz) show(e.target.dataset.quiz); };
+const tip = document.getElementById("tip");
+document.onmousemove = e => { const el = e.target.closest("[data-tip]"); tip.style.display = el ? "block" : "none"; if (!el) return;
+  tip.textContent = el.dataset.tip; tip.style.left = Math.min(e.clientX + 14, innerWidth - 280) + "px"; tip.style.top = e.clientY + 14 + "px"; };
+show(QUIZZES[location.hash.slice(1)] ? location.hash.slice(1) : "mixed");
+</script>
+</body>
+</html>

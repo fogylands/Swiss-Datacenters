@@ -1,0 +1,239 @@
+1 · MOUNTAINS + VILLAGE
+
+1.1 What is the pile of rocks and stones that a glacier pushes and leaves behind called?
+a) scree
+b) crevasse
+c) moraine (correct)
+d) delta
+
+1.2What is old, pressed snow that slowly turns into glacier ice called?
+a) firn (correct)
+b) slush
+c) hail
+d) frost
+
+About how much of the world's fresh water is frozen in glaciers and ice sheets?
+a) 10 %
+b) 30 %
+c) 70 % (correct)
+d) 95 %
+
+When you stream a video at home, where is the video actually coming from?
+a) a satellite
+b) your router
+c) your phone's memory
+d) a data centre (correct)
+
+
+2 · DAM
+
+Which machine turns movement into electricity?
+a) turbine
+b) generator (correct)
+c) motor
+d) transformer
+
+What kind of energy does water have when it is stored high up behind a dam?
+a) potential energy (correct)
+b) chemical energy
+c) thermal energy
+d) nuclear energy
+
+Why are many dams built high up in the mountains?
+a) it is cooler there
+b) fewer people live there
+c) the water falls further and makes more energy (correct)
+d) concrete is cheaper there
+
+What does a pumped-storage plant do when there is too much electricity?
+a) it switches off
+b) it lets all the water out
+c) it sells the water
+d) it pumps water up into the upper lake (correct)
+
+
+3 · POWER PLANT + STEAM
+
+What is the white cloud above a cooling tower made of?
+a) smoke
+b) CO₂
+c) water vapour (correct)
+d) dust
+
+What happens to uranium atoms inside a nuclear reactor?
+a) they burn
+b) they split (correct)
+c) they melt
+d) they freeze
+
+What do a dam and a nuclear power plant have in common?
+a) both burn fuel
+b) both use a turbine (correct)
+c) both need sunlight
+d) both need wind
+
+Where does a cooling tower release the extra heat?
+a) into the ground
+b) into the reactor
+c) into the air (correct)
+d) into the power lines
+
+How much CO₂ does a nuclear power plant release while it runs?
+a) more than a coal plant
+b) about the same as a car
+c) only at night
+d) almost none (correct)
+
+
+4 · POWER LINES
+
+Why is electricity sent over long distances at very high voltage?
+a) it travels faster
+b) less energy is lost on the way (correct)
+c) it is safer for birds
+d) the cables stay cold
+
+What happens to some of the electricity on its way through the cables?
+a) it turns into water
+b) it flows back
+c) it is lost as heat (correct)
+d) it is stored in the pylons
+
+Which device lowers the high voltage before electricity reaches our homes?
+a) generator
+b) battery
+c) inverter
+d) transformer (correct)
+
+Why can birds sit on a power line without getting hurt?
+a) their feathers protect them
+b) they only touch one wire and not the ground (correct)
+c) the voltage is low at the top
+d) the lines are switched off during the day
+
+
+5 · GREY PIPE (POWER INTO THE DATA CENTRE)
+
+What does almost all the electricity used by a computer turn into?
+a) light
+b) sound
+c) data
+d) heat (correct)
+
+Which part of a data centre uses the most electricity?
+a) the servers (correct)
+b) the lights
+c) the elevators
+d) the coffee machines
+
+What is a UPS in a data centre?
+a) a delivery service
+b) a cooling machine
+c) a battery that keeps the servers running in a power cut (correct)
+d) an internet cable
+
+Why are data centres often built close to big power lines?
+a) for the view
+b) it is quieter there
+c) they need huge amounts of electricity (correct)
+d) to get cheaper internet
+
+
+6 · RED PIPE (COOLING WATER)
+
+Why do data centres often cool with water instead of air?
+a) water is free
+b) water can carry much more heat (correct)
+c) air is too dirty
+d) water is lighter
+
+Why is water from deep in a lake good for cooling?
+a) it is cleaner
+b) it has more oxygen
+c) it stays cold all year (correct)
+d) there are no fish
+
+Where does evaporated cooling water go?
+a) back into the lake
+b) into the air (correct)
+c) into the computers
+d) into the ground
+
+What is heat that is left over from machines called?
+a) solar heat
+b) body heat
+c) geothermal heat
+d) waste heat (correct)
+
+What can the warm water from data centres be used for?
+a) drinking water
+b) heating homes (correct)
+c) cooling food
+d) watering plants
+
+7 · DATA CENTRE
+
+What are the tall metal shelves that hold the servers called?
+a) racks (correct)
+b) crates
+c) pallets
+d) drawers
+
+What is "the cloud" really?
+a) a network of satellites
+b) wireless signals in the air
+c) computers in data centres (correct)
+d) water vapour
+
+Which computer chip is mostly used for AI?
+a) SIM card
+b) RAM
+c) USB chip
+d) GPU (graphics chip) (correct)
+
+Why do AI chips use so much electricity?
+a) they are very old
+b) they do many calculations at the same time (correct)
+c) they glow in the dark
+d) they store photos
+
+
+8 · YOU (THE PROMPT)
+
+What is the text you type to ask an AI called?
+a) code
+b) query box
+c) prompt (correct)
+d) script
+
+What are the small pieces of words that an AI reads and writes called?
+a) pixels
+b) tokens (correct)
+c) bytes
+d) cookies
+
+What does "LLM" stand for?
+a) low latency machine
+b) linked learning memory
+c) large language model (correct)
+d) long logic mode
+
+What is it called when an AI confidently makes up a wrong answer?
+a) dreaming
+b) a glitch
+c) spam
+d) a hallucination (correct)
+
+What is it called when an AI runs on your own laptop instead of online?
+a) streaming
+b) running it locally (correct)
+c) cloud computing
+d) hosting
+
+What is it called when an AI learns from huge amounts of data?
+a) downloading
+b) charging
+c) printing
+d) training (correct)
+
+

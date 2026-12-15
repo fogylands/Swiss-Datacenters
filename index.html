@@ -15,13 +15,32 @@
 
 
 
+  <!-- colour filter for the clicked image: dark = dark red, bright = light red, transparent stays transparent -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <filter id="redFilter" color-interpolation-filters="sRGB">
+      <feColorMatrix type="matrix" values="
+        0 0 0 0 0.9
+        0 0 0 0 0
+        0 0 0 0 0
+        0 0 0 1 0"/>
+    </filter>
+  </svg>
+
   <!-- Collage in Background-->
   <section id="collage">
-    <img data-from="8" id="Aletschgletscher_01" data-title="Aletsch Glacier" data-info="Add your text here." src="library/collage/Aletschgletscher_01.png">
-    <img data-from="6" id="Stausee" data-title="Reservoir" data-info="Add your text here." src="library/collage/Stausee.png">
+    <img data-from="8" id="Aletschgletscher_01" data-title="Aletsch Glacier" data-info="It all starts here. Snow falls in the mountains and slowly turns into glacier ice. In summer, the ice and snow melt, and this meltwater fills rivers and lakes, and the reservoirs behind the dams. And the electricity doesn't only go to data centres: it goes to the village too, to the lights, fridges, heaters and phones. You share it with everyone.
+
+In Switzerland: the Matterhorn (4,478 m) above Zermatt is the most famous mountain, surrounded by glaciers that feed the rivers of Valais. But Swiss glaciers are shrinking fast. Less ice today means less water for hydropower in the future." src="library/collage/Aletschgletscher_01.png">
+    <img data-from="6" id="Stausee" data-title="Reservoir" data-info="A lake is like a big fridge and a battery at the same time. Deep down, the water stays cold all year, so it's used to cool hot computers. Then it flows back into the lake a little warmer. Behind a dam, water is held high up like stored energy in a battery. When we need electricity, it's let out, falls down, spins a turbine, and becomes hydropower.
+
+In Switzerland: about 60 % of the electricity comes from water. The supercomputer in Lugano is cooled with 6 °C water from 45 metres deep in Lake Lugano. The Grande Dixence dam in Valais is 285 metres high, the highest gravity dam in the world. It's fed by the meltwater of 35 glaciers." src="library/collage/Stausee.png">
     <img data-from="2" id="Zuerich_01" data-title="Zurich" data-info="Add your text here." src="library/collage/Zuerich_01.jpg">
-    <img data-from="3" id="Stromleitung-Vector" data-title="Power line" data-info="Add your text here." src="library/collage/Stromleitung-Vector.png">
-    <img data-from="4" id="AKW-Goesgen-Drone" data-title="Gösgen nuclear power plant" data-info="Add your text here." src="library/collage/AKW-Goesgen-Drone.png">
+    <img data-from="3" id="Stromleitung-Vector" data-title="Power line" data-info="The electricity for your answer often comes from far away. It travels through tall metal towers (pylons) and thick cables. To lose less energy on the way, it's sent at a very high voltage. Before it reaches houses or buildings, transformers bring it down again. Still, a little bit is lost as heat on the way.
+
+In Switzerland: the high-voltage grid is run by Swissgrid. It's about 6,700 km long, works with 380,000 and 220,000 volts, and is held up by more than 12,000 pylons. It's watched 24/7 from control rooms in Aarau and Prilly." src="library/collage/Stromleitung-Vector.png">
+    <img data-from="4" id="AKW-Goesgen-Drone" data-title="Gösgen nuclear power plant" data-info="Some electricity comes from big power plants. In a nuclear power plant, uranium atoms split and create a lot of heat. The heat turns water into steam, and the steam spins a turbine, which makes electricity. The leftover heat has to go somewhere, so it goes up the cooling tower. The big white cloud you see is not smoke. It's water vapour, cooling water that evaporates.
+    
+In Switzerland: the Gösgen nuclear power plant stands in Däniken (canton of Solothurn) on the river Aare and has been running since 1979. It covers about 15 % of Switzerland's electricity needs. Its cooling tower is 150 metres high, and every second 400 to 700 litres of water evaporate from it. The steam cloud can rise 200 to 800 metres into the sky." src="library/collage/AKW-Goesgen-Drone.png">
     <img data-from="1" id="House" data-title="House" data-info="Add your text here." src="library/collage/House.png">
     <img data-from="1" id="House_02" data-title="YOUR HOME" data-info="You type a question and hit Enter. It feels like the answer comes straight out of your screen, but your little question just started a journey through cables, buildings, water and mountains. Most AI doesn't live on your computer. It lives far away, in huge buildings full of machines.
 
@@ -41,7 +60,7 @@ In Switzerland: the AI on this laptop is Apertus, Switzerland's own open AI mode
     <!-- 3. QUESTION CARD (top left) -->
     <section id="questionCard">
       <h1 id="question">…</h1>
-      <!-- the 3 possible answers (filled in by script.js) -->
+      <!-- the possible answers (filled in by script.js) -->
       <div id="answers"></div>
       <div id="choices">
       
@@ -107,7 +126,11 @@ In Switzerland: the AI on this laptop is Apertus, Switzerland's own open AI mode
 
     <section id="frame"></section>
 
+  <script src="map-data.js"></script>
   <script src="map.js"></script>
+  <script src="mountain.js"></script>
+  <script src="lightbulbs.js"></script>
+  <script src="questions.js"></script>
   <script src="script.js"></script>
 </body>
 </html>

@@ -8,27 +8,18 @@
 // address of your Cloudflare Worker (see worker/worker.js)
 const AI_URL = "https://apertus-proxy.fogylands.workers.dev/";
 const MODEL_LABEL = "Apertus 8B (Swiss AI)";
-const WIKI_LANG = "en";    // "de" for German Wikipedia
+const WIKI_LANG = "de";    // "en" for English Wikipedia
 
-// the questions, from easy to hard
-const QUESTIONS = [
-  { text: "What is the capital of Switzerland?", images:  ["q1"],
-    answers: ["Zurich", "Bern", "Geneva"] },
-  { text: "How high is the Matterhorn?", images:  ["q2"],
-    answers: ["3,970 m", "4,478 m", "4,810 m"] },
-  { text: "When was the Swiss supercomputing centre CSCS founded?", images:  ["q2"],
-    answers: ["1971", "1991", "2011"] },
-  {  text: "Which lake cools the supercomputer in Lugano?", images:  ["q3"],
-    answers: ["Lake Lugano", "Lake Maggiore", "Lake Geneva"] },
-  { text: "How much electricity do Swiss data centres use?", images:  ["q4"],
-    answers: ["about 0.5 % of Swiss electricity", "about 4 % of Swiss electricity", "about 20 % of Swiss electricity"] },
-  { text: "What causes algae blooms in lakes?", images:  ["q5"],
-    answers: ["Too many nutrients (phosphorus, nitrogen)", "Too much salt", "Too little sunlight"] },
-  { text: "Compare hydropower and nuclear power in Switzerland.", images:  ["q6"],
-    answers: ["Hydro is the larger share", "Nuclear is the larger share", "They are exactly equal"] },
-  { text: "Write 100 words about why data centres need water.", images:  ["q7"],
-    answers: ["For cooling", "For cleaning the servers", "For generating electricity on site"] }
-];
+// the questions are in questions.js: 8 topics, the quiz picks this many from each one by chance
+const QUESTIONS_PER_TOPIC = 1;
+const QUESTIONS = TOPICS.flatMap(function (topic, i) {
+  let pool = [...topic.questions], picked = [];
+  while (pool.length && picked.length < QUESTIONS_PER_TOPIC) {
+    let q = pool.splice(Math.floor(Math.random() * pool.length), 1)[0];
+    picked.push({ ...q, topic: i + 1 });       // topic number 1–8, also decides which images show
+  }
+  return picked;
+});
 
 // published estimates per AI answer
 // water + electricity estimates
@@ -43,8 +34,9 @@ function energyOf(r) { return r.aiSeconds * AI_WH_PER_SECOND + r.wikiPages * WIK
 
 // ---------- 2. VARIABLES ----------
 let index = 0;
-let log = [];              // { question, answer, via, seconds, aiSeconds, wikiPages }
+let log = [];              // { question, answer, rightAnswer, via, seconds, aiSeconds, wikiPages }
 let start = 0;
+let quizStart = Date.now(); // when "Start Quiz" was clicked, for the length of the whole quiz
 let via = "own knowledge"; // changes to "Wikipedia" or "AI" when a tool is opened
 let currentArticle = "";
 let pickedAnswer = null;   // the selected answer, not submitted yet
@@ -65,10 +57,11 @@ function showQuestion() {
   start = Date.now();
   aiSeconds = 0;
   wikiPages = 0;
+  articleHistory = [];
   $("terminal").style.display = "none";
   $("wiki").style.display = "none";
 
-  // the 3 possible answers: one button each, click = select (can still be changed)
+  // the possible answers: one button each, click = select (can still be changed)
   $("answers").innerHTML = "";
   pickedAnswer = null;
   $("submitButton").disabled = true;
@@ -87,7 +80,7 @@ function showQuestion() {
 
   let quizOn = $("quiz").classList.contains("visible");
   document.querySelectorAll("#collage img").forEach(img => {
-    img.classList.toggle("visible",!quizOn || Number(img.dataset.from) <= index +1);
+    img.classList.toggle("visible",!quizOn || Number(img.dataset.from) <= q.topic);
   });
 }
 
@@ -99,7 +92,8 @@ $("submitButton").onclick = function () {
 // write the answer down, then go to the next question
 function submitAnswer(answer) {
   let seconds = Math.round((Date.now() - start) / 100) / 10;
-  log.push({ question: QUESTIONS[index].text, answer: answer, via: via, seconds: seconds,
+  let q = QUESTIONS[index];
+  log.push({ question: q.text, answer: answer, rightAnswer: q.answers[q.correct], via: via, seconds: seconds,
              aiSeconds: Math.round(aiSeconds * 10) / 10, wikiPages: wikiPages });
   if (via === "Wikipedia") wikiCount++;
   if (via === "AI") aiCount++;
@@ -135,6 +129,7 @@ function wikiTyped() {
 }
 
 async function searchWikipedia(text) {
+  articleHistory = [];
   $("wikiArticle").style.display = "none";
   $("wikiResults").style.display = "block";
   $("wikiResults").innerHTML = "<p>searching…</p>";
@@ -155,28 +150,77 @@ async function searchWikipedia(text) {
   }
 }
 
-async function openArticle(title) {
+let articleHistory = [];      // articles opened one after the other, for the back link
+
+// load an article and show it; the links inside it open the next article
+async function openArticle(title, anchor) {
   $("wikiResults").style.display = "none";
   $("wikiArticle").style.display = "block";
   $("wikiArticle").innerHTML = "<p>loading…</p>";
+  let askedAt = index;                           // which question was this for?
   try {
-    // the whole article as simple HTML (text + headings, no links or images)
-    let url = WIKI_API + "/w/api.php?action=query&prop=extracts&format=json&formatversion=2&redirects=1&origin=*&titles=" + encodeURIComponent(title);
-    let page = (await (await fetch(url)).json()).query.pages[0];
-    currentArticle = page.title;
+    let url = WIKI_API + "/w/api.php?action=parse&prop=text&format=json&formatversion=2&redirects=1" +
+      "&disableeditsection=1&disabletoc=1&origin=*&page=" + encodeURIComponent(title);
+    let page = (await (await fetch(url)).json()).parse;
+    if (askedAt !== index) return;               // already at the next question
     wikiPages++;
-    $("wikiArticle").innerHTML =
-      '<span class="back" id="backLink">← back to results</span>' +
-      "<h2>" + page.title + "</h2>" + (page.extract || "<p>This article has no text.</p>");
-    $("wikiArticle").scrollTop = 0;
-    $("backLink").onclick = function () {
-      $("wikiArticle").style.display = "none";
-      $("wikiResults").style.display = "block";
-    };
+    articleHistory.push({ title: page.title, html: cleanArticle(page.text) });
+    showArticle();
+    if (anchor) scrollToAnchor(anchor);
   } catch (e) {
-    $("wikiArticle").innerHTML = '<p class="error">Could not load the article.</p>';
+    if (askedAt !== index) return;
+    $("wikiArticle").innerHTML = '<span class="back" id="backLink">← back</span><p class="error">Could not load the article.</p>';
+    $("backLink").onclick = () => articleHistory.length ? showArticle() : showResults();
   }
 }
+
+// keep text, headings, lists and links; remove images, tables and footnotes
+function cleanArticle(html) {
+  let doc = new DOMParser().parseFromString(html, "text/html");
+  doc.querySelectorAll("style, script, link, img, figure, table, audio, video, sup.reference, " +
+    ".reflist, .references, .navbox, .infobox, .sidebar, .thumb, .gallery, .metadata, .noprint, .mw-empty-elt").forEach(el => el.remove());
+  return doc.body.innerHTML;
+}
+
+// show the newest article in the history
+function showArticle() {
+  let article = articleHistory[articleHistory.length - 1];
+  let before = articleHistory[articleHistory.length - 2];
+  currentArticle = article.title;
+  $("wikiArticle").innerHTML = '<span class="back" id="backLink"></span><h2></h2><div id="wikiText">' + article.html + "</div>";
+  $("backLink").innerText = "← back to " + (before ? before.title : "results");
+  $("wikiArticle").querySelector("h2").innerText = article.title;
+  $("wikiArticle").scrollTop = 0;
+  $("backLink").onclick = function () {
+    articleHistory.pop();                        // going back costs nothing, the article is still here
+    if (articleHistory.length) showArticle(); else showResults();
+  };
+}
+
+function showResults() {
+  $("wikiArticle").style.display = "none";
+  $("wikiResults").style.display = "block";
+}
+
+function scrollToAnchor(id) {
+  let target = [...$("wikiArticle").querySelectorAll("[id]")].find(el => el.id === id);
+  if (target) target.scrollIntoView({ block: "start" });
+}
+
+// a link in the article was clicked
+$("wikiArticle").addEventListener("click", function (e) {
+  let link = e.target.closest("a[href]");
+  if (!link) return;
+  e.preventDefault();
+  let href = link.getAttribute("href");
+  if (href.startsWith("#")) { scrollToAnchor(decodeURIComponent(href.slice(1))); return; }   // same article
+
+  let url = new URL(href, WIKI_API);
+  let title = url.pathname.startsWith("/wiki/") ? decodeURIComponent(url.pathname.slice(6)) : "";
+  let special = /^(File|Help|Special|Category|Wikipedia|Template|Portal|Talk|Datei|Hilfe|Spezial|Kategorie|Vorlage):/i.test(title);
+  if (url.origin === WIKI_API && title && !special) openArticle(title, decodeURIComponent(url.hash.slice(1)));
+  else if (!link.classList.contains("new")) window.open(url.href, "_blank", "noopener");      // other websites: new tab
+});
 
 // ---------- 6. AI (small terminal window, bottom right) ----------
 $("aiButton").onclick = function () {
@@ -280,69 +324,11 @@ function showBill() {
   // ---- the numbers ----
   let aiSec = log.reduce((a, r) => a + r.aiSeconds, 0);
   let pages = log.reduce((a, r) => a + r.wikiPages, 0);
-  let aiWater  = aiSec * AI_ML_PER_SECOND, wikiWater  = pages * WIKI_ML_PER_PAGE;
-  let aiEnergy = aiSec * AI_WH_PER_SECOND, wikiEnergy = pages * WIKI_WH_PER_PAGE;
-  let water = aiWater + wikiWater, energy = aiEnergy + wikiEnergy;
+  let water  = aiSec * AI_ML_PER_SECOND + pages * WIKI_ML_PER_PAGE;
+  let energy = aiSec * AI_WH_PER_SECOND + pages * WIKI_WH_PER_PAGE;
 
-  const GLASS_ML = 250;                      // water dial counts in glasses
-  const LED_WH = 10;                         // power dial counts in hours of a 10 W LED bulb
-
-  // the dials grow with the amount used: 1, 2, 5, 10, 20, 50, 100 … glasses / hours
-  function dialSteps(amount) {
-    let power = 1;
-    while (true) {
-      for (let step of [1, 2, 5]) if (step * power >= amount) return step * power;
-      power *= 10;
-    }
-  }
-  let glasses = dialSteps(water / GLASS_ML), ledHours = dialSteps(energy / LED_WH);
-
-  // big amounts in litres and kWh: [number, unit]
-  function waterText(ml) { return ml < 1000 ? [ml.toFixed(1), "ml"] : [(ml / 1000).toFixed(2), "l"]; }
-  function energyText(wh) { return wh < 1000 ? [wh.toFixed(2), "Wh"] : [(wh / 1000).toFixed(2), "kWh"]; }
-
-  // ---- 1. two dials (like a cardboard volvelle) ----
-  function dial(value, max, [number, unit], caption, maxLabel, aiVal, wikiVal) {
-    const cx = 150, cy = 150;
-    const pt = (r, a) => (cx + r * Math.cos(a * Math.PI / 180)).toFixed(1) + " " + (cy + r * Math.sin(a * Math.PI / 180)).toFixed(1);
-    const ring = (r1, r2, a0, a1) =>
-      "M" + pt(r2, a0) + " A" + r2 + " " + r2 + " 0 " + (a1 - a0 > 180 ? 1 : 0) + " 1 " + pt(r2, a1) +
-      " L" + pt(r1, a1) + " A" + r1 + " " + r1 + " 0 " + (a1 - a0 > 180 ? 1 : 0) + " 0 " + pt(r1, a0) + " Z";
-    let frac = Math.min(value / max, 1);
-    let aVal = 180 + 180 * frac;               // 180° = left end, 360° = right end
-
-    let ticks = "";
-    for (let i = 0; i <= 40; i++) {
-      let a = 180 + i * 4.5, long = i % 10 === 0, mid = i % 5 === 0;
-      ticks += '<path d="M' + pt(112, a) + " L" + pt(long ? 126 : mid ? 122 : 118, a) + '" stroke="#1A1A1A" stroke-width="' + (long ? 1.6 : 1) + '"/>';
-    }
-    let total = aiVal + wikiVal;
-    let aiPct = total ? Math.round(aiVal / total * 100) : 0;
-
-    return '<svg viewBox="0 0 300 252" class="dial" role="img" aria-label="' + number + ' ' + unit + ' ' + caption + '">' +
-      '<path d="' + ring(108, 146, 180, 360) + '" fill="#F2EEE3"/>' +                          // cream scale
-      (frac > 0 ? '<path d="' + ring(130, 146, 180, aVal) + '" fill="#F5C400"/>' : "") +   // yellow = how much
-      ticks +
-      '<path d="M' + pt(150, aVal - 3) + " L" + pt(150, aVal + 3) + " L" + pt(136, aVal) + ' Z" fill="#1A1A1A"/>' + // pointer
-      '<text x="' + (cx - 127) + '" y="' + (cy + 18) + '" class="scale" text-anchor="middle">0</text>' +
-      '<text x="' + (cx + 146) + '" y="' + (cy + 18) + '" class="scale" text-anchor="end">' + maxLabel[0] +
-        '<tspan x="' + (cx + 146) + '" dy="13">' + maxLabel[1] + '</tspan></text>' +
-      '<circle cx="' + cx + '" cy="' + cy + '" r="98" fill="#A9CBE6"/>' +                        // blue disc
-      '<text x="' + cx + '" y="' + (cy - 30) + '" class="value" text-anchor="middle">' + number +
-        '<tspan class="unit"> ' + unit + '</tspan></text>' +
-      '<text x="' + cx + '" y="' + (cy - 10) + '" class="caption" text-anchor="middle">' + caption + '</text>' +
-      '<circle cx="' + cx + '" cy="' + cy + '" r="7" fill="#fff" stroke="#8a8a8a" stroke-width="3"/>' + // pivot
-      '<circle cx="' + (cx - 34) + '" cy="' + (cy + 42) + '" r="7" fill="#1A1A1A"/>' +
-      '<text x="' + (cx - 22) + '" y="' + (cy + 46) + '" class="share">' + aiPct + ' %</text>' +
-      '<circle cx="' + (cx - 34) + '" cy="' + (cy + 64) + '" r="7" fill="#257de0"/>' +
-      '<text x="' + (cx - 22) + '" y="' + (cy + 68) + '" class="share">' + (total ? 100 - aiPct : 0) + ' %</text>' +
-    '</svg>';
-  }
-  let dials =
-    '<div class="dials">' +
-      dial(water,  glasses * GLASS_ML, waterText(water), "water", [glasses, glasses === 1 ? "glass" : "glasses"], aiWater, wikiWater) +
-      dial(energy, ledHours * LED_WH, energyText(energy), "electricity", [ledHours + " h", "LED lamp"], aiEnergy, wikiEnergy) +
-    '</div>';
+  // ---- 1. mountain with streams (see mountain.js) ----
+  let quizSeconds = (Date.now() - quizStart) / 1000;
 
   // ---- 2. mirrored columns: water up, electricity down ----
   let maxWater  = Math.max(...log.map(waterOf), 0.0001);
@@ -354,7 +340,9 @@ function showBill() {
   let mark = { "AI": '<i class="ai"></i>', "Wikipedia": '<i class="wiki"></i>' };
   let cols = log.map(function (r, i) {
     let w = waterOf(r), e = energyOf(r);
-    let tip = (i + 1) + ". " + r.question + " · " + r.seconds + " s" +
+    let right = r.answer === r.rightAnswer;
+    let tip = (i + 1) + ". " + r.question + "\n" +
+      (right ? "✓ " + r.answer : "✕ " + r.answer + "\nRight answer: " + r.rightAnswer) + "\n" + r.seconds + " s" +
       (r.aiSeconds ? " · Apertus loading " + r.aiSeconds + " s" : "") +
       (r.wikiPages ? " · " + r.wikiPages + " Wikipedia page" + (r.wikiPages === 1 ? "" : "s") : "");
     return '<div class="col" data-tip="' + tip.replace(/"/g, "&quot;") + '">' +
@@ -363,6 +351,7 @@ function showBill() {
       '<div class="field down">' + stack(r.aiSeconds * AI_WH_PER_SECOND, r.wikiPages * WIKI_WH_PER_PAGE, maxEnergy) + '</div>' +
       '<div class="num">' + e.toFixed(2) + '</div>' +
       '<div class="qlabel">' + (mark[r.via] || '<i class="own"></i>') + (i + 1) + '</div>' +
+      '<div class="cross">' + (right ? "" : '<svg viewBox="0 0 10 10" role="img" aria-label="wrong"><path d="M1 1 9 9M9 1 1 9"/></svg>') + '</div>' +
     '</div>';
   }).join("");
   let columns =
@@ -371,20 +360,29 @@ function showBill() {
       '<div class="cols">' + cols + '</div>' +
     '</div>';
 
+  let rightCount = log.filter(r => r.answer === r.rightAnswer).length;
   let legend =
     '<div class="legend">' +
       '<span><i class="ai"></i>Apertus</span>' +
       '<span><i class="wiki"></i>Wikipedia</span>' +
       '<span><i class="own"></i>own knowledge</span>' +
+      '<span class="score">' + rightCount + ' of ' + log.length + ' right</span>' +
     '</div>';
 
   $("bill").innerHTML =
-    "<h2>Backstage Bill</h2>" + dials + legend + columns + bikeMap(energy) +
+    '<button id="billClose" aria-label="Close the bill">×</button>' +
+    "<h2>Used Ressources</h2>" + mountain(water, quizSeconds) + lightbulbs(energy) + legend + columns + bikeMap(energy) +
     '<p class="foot">Apertus ' + AI_ML_PER_SECOND + ' ml + ' + AI_WH_PER_SECOND + ' Wh / second &nbsp;·&nbsp; Wikipedia ' +
-    WIKI_ML_PER_PAGE + ' ml + ' + WIKI_WH_PER_PAGE + ' Wh / page &nbsp;·&nbsp; e-bike ' +
-    EBIKE_WH_PER_KM + ' Wh / km</p>' +
+    WIKI_ML_PER_PAGE + ' ml + ' + WIKI_WH_PER_PAGE + ' Wh / page<br>Per person and km: ' +
+    VEHICLES.map(v => v.name.toLowerCase() + " " + v.whPerKm + " Wh").join(" &nbsp;·&nbsp; ") + '</p>' +
     '<div id="billTip"></div>';
   $("bill").style.display = "block";
+
+  // close: the bill disappears, the whole collage can be explored
+  $("billClose").onclick = function () {
+    $("bill").style.display = "none";
+    $("progress").innerText = "";
+  };
 
   // hover: details of the question under the mouse
   $("bill").onmousemove = function (e) {
@@ -438,7 +436,16 @@ function onBackground(target) {
   return target === document.body || target === document.documentElement || target.id === "collage";
 }
 
-function closeInfo() { $("infoBox").classList.remove("open"); }
+// the clicked image turns red (see #collage img.selected in style.css)
+function selectImage(img) {
+  document.querySelectorAll("#collage img.selected").forEach(i => i.classList.remove("selected"));
+  if (img) img.classList.add("selected");
+}
+
+function closeInfo() {
+  $("infoBox").classList.remove("open");
+  selectImage(null);
+}
 $("infoClose").onclick = closeInfo;
 document.addEventListener("keydown", e => { if (e.key === "Escape") closeInfo(); });
 
@@ -449,6 +456,7 @@ document.addEventListener("click", function (e) {
   $("infoTitle").innerText = img.dataset.title || "";
   $("infoText").innerText = img.dataset.info || "";
   $("infoBox").classList.add("open");
+  selectImage(img);
 });
 
 // hand cursor only over opaque parts
@@ -462,6 +470,7 @@ document.addEventListener("mousemove", function (e) {
 $("startQuizBtn").onclick = function () {
   $("startQuizBtn").classList.add("hidden");
   $("quiz").classList.add("visible");
+  quizStart = Date.now();
   showQuestion();   // re-sort the images: now only those for question 1
 }
 showQuestion();
